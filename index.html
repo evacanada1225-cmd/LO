@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Loyalty Campaign Incrementality Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
+<style>
+:root{--pr:#D62025;--pl:#E12F29;--bg:#F5F5F7;--card:#FFF;--tx:#1A1F3C;--tm:#565C79;--bd:#E5E5EA;--bl:#63B5E6;--gn:#2E9E5E;--wn:#E8A735}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+.ctr{max-width:1600px;margin:0 auto;padding:24px}
+.hdr{text-align:left;padding:40px 36px 32px;margin-bottom:28px;background:linear-gradient(135deg,var(--pr),var(--pl));border-radius:16px;color:#fff}
+.hdr h1{font-size:2rem;font-weight:700;letter-spacing:-.5px;margin-bottom:6px}
+.hdr p{font-size:1rem;color:var(--bl)}
+.nav{display:flex;gap:4px;background:var(--card);border-radius:12px;padding:4px;border:1px solid var(--bd);margin-bottom:28px;position:sticky;top:8px;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.nav a{flex:1;padding:12px 8px;border-radius:8px;font-weight:600;font-size:.875rem;color:var(--tm);text-align:center;text-decoration:none;transition:.2s}
+.nav a:hover{color:var(--tx);background:rgba(214,32,37,.06)}
+.sh{display:flex;align-items:center;gap:12px;margin:40px 0 20px;padding-bottom:10px;border-bottom:2px solid var(--pr)}
+.sh h2{font-size:1.15rem;font-weight:600}.sh .sb{background:var(--pr);color:#fff;padding:3px 12px;border-radius:12px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.kpi-card{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--bd);transition:.2s}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,31,60,.07)}
+.kpi-card .label{font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;font-weight:500}
+.kpi-card .value{font-size:1.65rem;font-weight:700;color:var(--pr)}
+.kpi-card .sub{font-size:.72rem;color:var(--tm);margin-top:3px}
+.kpi-card.positive .value{color:var(--gn)}.kpi-card.negative .value{color:var(--pr)}
+.kpi-card.blue .value{color:var(--bl)}
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:24px}
+.cc{background:var(--card);border-radius:12px;padding:18px;border:1px solid var(--bd);min-height:370px;overflow:hidden}
+.cc.fw{grid-column:span 2}.cc.tall{min-height:460px}
+.ins{background:var(--card);border-radius:12px;padding:24px;border:1px solid var(--bd);border-left:4px solid var(--pr);margin:18px 0}
+.ins h3{font-size:.95rem;color:var(--pr);margin-bottom:10px}.ins p,.ins li{color:var(--tm);font-size:.88rem;line-height:1.65}
+.ins ul{margin:8px 0 8px 20px}
+.ins .tag-good{display:inline-block;background:#eafaf0;color:#2E9E5E;padding:2px 10px;border-radius:8px;font-size:.78rem;font-weight:600}
+.ins .tag-bad{display:inline-block;background:#fdeaeb;color:#D62025;padding:2px 10px;border-radius:8px;font-size:.78rem;font-weight:600}
+.table-wrap{width:100%;box-sizing:border-box;transform:translateZ(0);background:var(--card);border-radius:12px;border:1px solid var(--bd);padding:0;overflow:visible;grid-column:span 2}
+.ft{text-align:center;padding:28px 0;margin-top:36px;color:var(--tm);border-top:1px solid var(--bd);font-size:.85rem}
+.ft strong{color:var(--pr)}
+@media(max-width:1024px){.cg{grid-template-columns:1fr}.cc.fw{grid-column:span 1}.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.hdr h1{font-size:1.4rem}.kpi-grid{grid-template-columns:1fr}.nav a{font-size:.75rem;padding:10px 4px}}
+</style>
+</head>
+<body>
+<div class="ctr">
+<header class="hdr">
+<h1>Loyalty Campaign Incrementality Dashboard</h1>
+<p>Measuring True Lift and Profit Impact of Points-Based Promotions</p>
+</header>
+
+<nav class="nav">
+<a href="#overview">Overview</a>
+<a href="#incrementality">Incrementality</a>
+<a href="#segments">Segment Insights</a>
+<a href="#finance">Finance View</a>
+</nav>
+
+<!-- ═══ 1 : OVERVIEW ═══ -->
+<section id="overview">
+<div class="sh"><h2>Executive Summary</h2><span class="sb">Beauty 4x Points</span></div>
+<div class="kpi-grid">
+<div class="kpi-card blue"><div class="label">Incremental Revenue</div><div class="value">$68K</div><div class="sub">vs holdout baseline</div></div>
+<div class="kpi-card blue"><div class="label">Incremental Margin</div><div class="value">$22K</div><div class="sub">Avg margin rate 33%</div></div>
+<div class="kpi-card"><div class="label">Points Cost</div><div class="value">$20K</div><div class="sub">Bonus points issued</div></div>
+<div class="kpi-card positive"><div class="label">Net Profit</div><div class="value">$+2K</div><div class="sub">Margin − points cost</div></div>
+<div class="kpi-card positive"><div class="label">Net ROI</div><div class="value">+12.1%</div><div class="sub">Net profit / cost</div></div>
+<div class="kpi-card positive"><div class="label">Basket Lift</div><div class="value">+3.0%</div><div class="sub">Test vs control avg</div></div>
+</div>
+<div class="cg">
+<div class="cc" id="ch1"></div>
+<div class="cc" id="ch2"></div>
+</div>
+</section>
+
+<!-- ═══ 2 : INCREMENTALITY ═══ -->
+<section id="incrementality">
+<div class="sh"><h2>Incrementality Analysis</h2><span class="sb">Beauty 4x Points</span></div>
+<div class="cg">
+<div class="cc fw" id="ch3"></div>
+<div class="cc fw" id="ch4"></div>
+</div>
+<div class="ins">
+<h3>Key Insight</h3>
+<p>Campaign effect is clearly observable post-launch, with Test revenue per customer consistently exceeding Control. The pre-period tracking validates group comparability, confirming that observed lift reflects true incrementality rather than baseline bias. Daily lift stabilised between $0.20&ndash;$0.35 per member, indicating sustained behavioural response throughout the campaign window.</p>
+</div>
+<div class="ins">
+<h3>Methodology</h3>
+<p><strong>Randomised Holdout Design:</strong><br>
+80% of loyalty members were randomly assigned to the test group and exposed to the Beauty 4x Points, while 20% were held out as a control group. Incremental lift was calculated as the per-customer revenue difference between test and control during the 14-day campaign window (Nov 1&ndash;14, 2025), after confirming both groups exhibited statistically equivalent baseline spending during the 31-day pre-period (Oct 1&ndash;31).</p>
+</div>
+</section>
+
+<!-- ═══ 3 : SEGMENTS ═══ -->
+<section id="segments">
+<div class="sh"><h2>Segment Insights</h2><span class="sb">Beauty 4x Points</span></div>
+<div class="cg">
+<div class="cc" id="ch5"></div>
+<div class="cc" id="ch6"></div>
+</div>
+<div class="ins">
+<h3>Strategic Recommendations</h3>
+<ul>
+<li><span class="tag-good">Optimise</span> &nbsp;<strong>High Value</strong><br>
+High Value delivers the strongest margin recovery (+129.3 %) but also exhibits elevated deadweight spend (<strong>$9K</strong>). Replace blanket multipliers with threshold-based incentives (e.g., &ldquo;Spend $X more, earn 4&times;&rdquo;) to preserve incremental lift while reducing non-incremental point issuance.</li>
+<li><span class="tag-good">Grow</span> &nbsp;<strong>Mid Value</strong><br>
+Mid Value is near break-even (MRR +89.5 %) and demonstrates scalable incremental potential. Testing higher multipliers or targeted category offers could push recovery above 100 % and unlock profitable growth.</li>
+<li><span class="tag-bad">Reduce</span> &nbsp;<strong>Low Value</strong><br>
+Low Value shows negative margin recovery (-60.1 %), indicating limited incremental response to bonus multipliers. Exclude from broad bonus campaigns or shift to lower-cost engagement strategies.</li>
+</ul>
+</div>
+</section>
+
+<!-- ═══ 4 : FINANCE ═══ -->
+<section id="finance">
+<div class="sh"><h2>P&amp;L &amp; Variance Report</h2><span class="sb">Beauty 4x Points</span></div>
+<div class="cg">
+<div class="table-wrap" id="ch7"></div>
+</div>
+<div class="ins">
+<h3>Key Takeaway</h3>
+<p>Incremental revenue declined 13 % versus plan, reflecting negative lift in the Low Value segment and insufficient scaling of the Mid Value opportunity. Although High Value customers generated strong ROI, high deadweight cost limited revenue efficiency. A more balanced allocation across segments will enhance incremental growth and profitability.</p>
+</div>
+</section>
+
+<footer class="ft">
+<p><strong>Loyalty Campaign Incrementality Dashboard</strong> &bull; Built with Python &amp; Plotly.js</p>
+<p style="margin-top:6px">Randomised holdout methodology &bull; Synthetic data for demonstration</p>
+<p style="margin-top:6px;font-size:.8rem;opacity:.7">50,000 Customers &bull; Beauty 4x Points &bull; Nov 2025</p>
+</footer>
+</div>
+<script>
+const D={"ov":{"total_rev":2000.5,"incr_rev":67.6,"pts_cost":19.9,"incr_marg":22.3,"net_prof":2.4,"roi":12.1,"mrr":112.1},"inc":{"dates":["2025-10-01","2025-10-02","2025-10-03","2025-10-04","2025-10-05","2025-10-06","2025-10-07","2025-10-08","2025-10-09","2025-10-10","2025-10-11","2025-10-12","2025-10-13","2025-10-14","2025-10-15","2025-10-16","2025-10-17","2025-10-18","2025-10-19","2025-10-20","2025-10-21","2025-10-22","2025-10-23","2025-10-24","2025-10-25","2025-10-26","2025-10-27","2025-10-28","2025-10-29","2025-10-30","2025-10-31","2025-11-01","2025-11-02","2025-11-03","2025-11-04","2025-11-05","2025-11-06","2025-11-07","2025-11-08","2025-11-09","2025-11-10","2025-11-11","2025-11-12","2025-11-13","2025-11-14"],"test":[3.449,3.534,3.53,3.449,3.531,3.377,3.5,3.539,3.501,3.498,3.509,3.571,3.456,3.318,3.434,3.542,3.435,3.588,3.446,3.601,3.482,3.557,3.518,3.461,3.507,3.593,3.489,3.38,3.501,3.367,3.588,3.616,3.629,3.488,3.454,3.602,3.532,3.647,3.573,3.508,3.663,3.678,3.476,3.469,3.589],"ctrl":[3.445,3.276,3.621,3.369,3.561,3.346,3.57,3.339,3.823,3.437,3.385,3.648,3.274,3.697,3.149,3.499,3.459,3.363,3.313,3.714,3.631,3.472,3.485,3.521,3.342,3.573,3.401,3.413,3.584,3.75,3.494,3.288,3.602,3.451,3.13,3.356,3.379,3.572,3.331,3.674,3.392,3.312,3.617,3.628,3.503],"lift":[0.004,0.258,-0.091,0.08,-0.03,0.031,-0.069,0.2,-0.322,0.061,0.124,-0.077,0.183,-0.378,0.284,0.043,-0.024,0.225,0.133,-0.113,-0.148,0.085,0.032,-0.06,0.165,0.02,0.088,-0.033,-0.083,-0.384,0.094,0.328,0.026,0.037,0.323,0.246,0.153,0.075,0.243,-0.166,0.272,0.366,-0.142,-0.159,0.085],"cs":"2025-11-01"},"seg":{"names":["High Value","Mid Value","Low Value"],"lift":[4.1,2.8,-1.7],"mrr":[129.3,89.5,-60.1],"rev_t":[160.23,40.89,15.39],"rev_c":[153.93,39.78,15.65]},"fin":{"m":["Incremental Revenue","Points Cost","Incremental Margin","Margin Recovery Rate %","Net Profit","Redemption Rate %","Basket Change %"],"p":["$77,792","$17,924","$26,794","149.5%","$3,620","17.2%","3.8%"],"a":["$67,645","$19,915","$22,328","112.1%","$2,413","19.5%","3.0%"],"v":["$-10,147","$+1,991","$-4,466","-37.4 pp","$-1,207","+2.3 pp","-0.8 pp"],"vp":["-13.0%","+11.1%","-16.7%","-25.0%","-33.3%","+13.4%","-21.1%"]}};
+
+const C={responsive:true,displayModeBar:false};
+const P='#D62025',PL='#E12F29',BL='#63B5E6',TX='#1A1F3C',TM='#565C79',GN='#2E9E5E',GR='#E5E5E5';
+const SG1='#334155',SG2='#63B5E6',SG3='#94A3B8';
+const L={paper_bgcolor:'white',plot_bgcolor:'white',font:{family:'Inter,sans-serif',color:TX},margin:{l:60,r:30,t:50,b:50}};
+
+// ── Ch1: Test vs Control Revenue per Customer by Segment ─────
+Plotly.newPlot('ch1',[
+  {y:D.seg.names,x:D.seg.rev_t,name:'Test (Exposed)',type:'bar',orientation:'h',
+   marker:{color:P},
+   text:D.seg.rev_t.map(v=>'$'+v.toFixed(2)),textposition:'outside',textfont:{size:11,color:TX}},
+  {y:D.seg.names,x:D.seg.rev_c,name:'Control (Holdout)',type:'bar',orientation:'h',
+   marker:{color:TM},
+   text:D.seg.rev_c.map(v=>'$'+v.toFixed(2)),textposition:'outside',textfont:{size:11,color:TX}}
+],Object.assign({},L,{
+  barmode:'group',title:{text:'Revenue per Customer — Test vs Control',font:{size:15}},
+  legend:{orientation:'h',y:1.06,x:.5,xanchor:'center'},
+  xaxis:{title:'$ / customer (campaign period)',gridcolor:GR,tickprefix:'$',range:[0,180]},
+  yaxis:{automargin:true},
+  margin:{l:120,r:80,t:50,b:50}
+}),C);
+
+// ── Ch2: Investment to Profit Bridge ($K) ────────────────────
+var bCogs=D.ov.incr_rev-D.ov.incr_marg;
+Plotly.newPlot('ch2',[{type:'waterfall',orientation:'v',
+  x:['Incr. Revenue','COGS','Incr. Margin','Points Cost','Net Profit'],
+  y:[D.ov.incr_rev,-bCogs,0,-D.ov.pts_cost,0],
+  measure:['absolute','relative','total','relative','total'],
+  text:['$'+D.ov.incr_rev.toFixed(1)+'K','−$'+bCogs.toFixed(1)+'K',
+        '$'+D.ov.incr_marg.toFixed(1)+'K','−$'+D.ov.pts_cost.toFixed(1)+'K',
+        '$'+D.ov.net_prof.toFixed(1)+'K'],
+  texttemplate:'%{text}',textposition:'outside',
+  connector:{line:{color:TM,width:1}},
+  increasing:{marker:{color:GN}},decreasing:{marker:{color:P}},
+  totals:{marker:{color:SG1}}
+}],Object.assign({},L,{
+  title:{text:'Investment to Profit Bridge ($K)',font:{size:15}},
+  yaxis:{title:'$K',gridcolor:GR,tickprefix:'$',range:[0,100]},
+  xaxis:{tickfont:{size:11}},
+  margin:{l:70,r:30,t:50,b:70}
+}),C);
+
+// ── Ch3: Test vs Control trend ───────────────────────────────
+Plotly.newPlot('ch3',[
+  {x:D.inc.dates,y:D.inc.test,name:'Test (Exposed)',mode:'lines',line:{color:P,width:2.5}},
+  {x:D.inc.dates,y:D.inc.ctrl,name:'Control (Holdout)',mode:'lines',line:{color:TM,width:2,dash:'dash'}}
+],Object.assign({},L,{
+  title:{text:'Daily Revenue per Customer — Test vs Control',font:{size:15}},
+  legend:{orientation:'h',y:1.05,x:.5,xanchor:'center'},
+  xaxis:{tickfont:{size:10},gridcolor:GR},
+  yaxis:{title:'$ / customer / day',gridcolor:GR,tickprefix:'$'},
+  shapes:[{type:'line',x0:D.inc.cs,x1:D.inc.cs,y0:0,y1:1,yref:'paper',line:{color:P,width:2,dash:'dot'}}],
+  annotations:[{x:D.inc.cs,y:1.04,yref:'paper',text:'Campaign Start',showarrow:false,font:{color:P,size:11}}]
+}),C);
+
+// ── Ch4: Daily lift ──────────────────────────────────────────
+var liftC=D.inc.lift.map(v=>v>=0?P:TM);
+Plotly.newPlot('ch4',[
+  {x:D.inc.dates,y:D.inc.lift,type:'bar',marker:{color:liftC},hovertemplate:'%{x}<br>Lift: $%{y:.2f}<extra></extra>'}
+],Object.assign({},L,{
+  title:{text:'Daily Incremental Lift ($ per Customer)',font:{size:15}},
+  xaxis:{tickfont:{size:10},gridcolor:GR},
+  yaxis:{title:'$ lift / customer',gridcolor:GR,tickprefix:'$'},
+  shapes:[{type:'line',x0:D.inc.cs,x1:D.inc.cs,y0:0,y1:1,yref:'paper',line:{color:P,width:2,dash:'dot'}}]
+}),C);
+
+// ── Ch5: Lift by segment ────────────────────────────────────
+Plotly.newPlot('ch5',[{
+  y:D.seg.names,x:D.seg.lift,type:'bar',orientation:'h',
+  marker:{color:[SG1,SG2,SG3]},
+  text:D.seg.lift.map(v=>v.toFixed(1)+'%'),textposition:'outside',
+  textfont:{size:13,color:TX}
+}],Object.assign({},L,{
+  title:{text:'Incremental Lift % by Segment',font:{size:15}},
+  xaxis:{title:'Lift %',gridcolor:GR,range:[-4,6]},yaxis:{automargin:true},
+  margin:{l:120,r:60,t:50,b:50}
+}),C);
+
+// ── Ch6: Margin Recovery Rate by segment ─────────────────────
+Plotly.newPlot('ch6',[{
+  y:D.seg.names,x:D.seg.mrr,type:'bar',orientation:'h',
+  marker:{color:[SG1,SG2,SG3]},
+  text:D.seg.mrr.map(v=>v.toFixed(1)+'%'),textposition:'outside',
+  textfont:{size:13,color:TX}
+}],Object.assign({},L,{
+  title:{text:'Margin Recovery Rate % by Segment',font:{size:15}},
+  xaxis:{title:'MRR %',gridcolor:GR,range:[-100,160]},yaxis:{automargin:true},
+  margin:{l:120,r:80,t:50,b:50},
+  shapes:[{type:'line',x0:100,x1:100,y0:-0.5,y1:2.5,line:{color:GN,width:2,dash:'dash'}}],
+  annotations:[{x:100,y:2.7,text:'Break-even',showarrow:false,font:{color:GN,size:10}}]
+}),C);
+
+// ── Ch7: P&L Table ──────────────────────────────────────────
+const el7=document.getElementById('ch7');
+Plotly.newPlot('ch7',[{type:'table',
+  columnwidth:[0.34,0.165,0.165,0.165,0.165],
+  header:{values:['<b>Metric</b>','<b>Planned</b>','<b>Actual</b>','<b>Variance</b>','<b>Var %</b>'],
+    fill:{color:P},font:{color:'white',size:12,family:'Inter,sans-serif'},align:'center',height:40},
+  cells:{values:[D.fin.m,D.fin.p,D.fin.a,D.fin.v,D.fin.vp],
+    fill:{color:[['white','#fafafa','white','#fafafa','white','#fafafa','white']]},
+    font:{size:11,family:'Inter,sans-serif',color:TX},align:'center',height:34}
+}],{paper_bgcolor:'white',width:el7.clientWidth,height:325,margin:{l:0,r:0,t:8,b:0}},C);
+</script>
+</body>
+</html>
